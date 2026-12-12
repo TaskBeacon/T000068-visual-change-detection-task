@@ -14,7 +14,7 @@ The memory array contains uniquely colored squares at a random subset of eight f
 
 ## 4. Response and Scoring Rules
 
-F means same and J means change. A response terminates the test array. Missing the 2-second deadline yields `timeout`; no correctness feedback is shown. Change trials yield hit or miss, while same trials yield correct rejection or false alarm. Accuracy is the proportion correct. For each set size N, `K = N * (hit rate - false-alarm rate)`. Maximum K summarizes the largest observed set-size estimate. There is no adaptive controller, reward, or cross-trial state update.
+F means same and J means change. A response terminates the test array. Missing the 2-second deadline yields `timeout`; no correctness feedback is shown. Change trials yield hit or miss, while same trials yield correct rejection or false alarm. Accuracy is the proportion correct. For each set size N, `K = N * (hit rate - false-alarm rate)`. Timeouts count against overall accuracy and are excluded from the hit and false-alarm denominators. A missing denominator makes K unavailable at that size. Maximum K summarizes only observed set-size estimates. There is no adaptive controller, reward, or cross-trial state update.
 
 ## 5. Stimulus Layout Plan
 
@@ -30,4 +30,4 @@ The implementation uses primitives, deterministic plans, PsyFlow trial identity,
 
 ## 8. Inference Log
 
-The 500-ms fixation, 2-second response deadline, eight practice trials, 160 scored trials, fixed eight-location layout, and F/J key mapping are implementation decisions because the selected literature does not require one universal value. These choices do not alter the defining 100-ms sample, 900-ms retention, same/change manipulation, or K estimator.
+The answered-only rate denominators, 500-ms fixation, 2-second response deadline, eight practice trials, 160 scored trials, fixed eight-location layout, and F/J key mapping are implementation decisions because the selected literature does not require one universal value. These choices do not alter the defining 100-ms sample, 900-ms retention, same/change manipulation, or K estimator.

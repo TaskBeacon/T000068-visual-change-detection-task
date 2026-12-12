@@ -14,5 +14,5 @@ triggers:
   driver: {type: mock, print_codes: true}
   policy: {strict: false}
   timing: {post_delay_s: 0.001}
-qa: {output_dir: outputs/qa, enable_scaling: true, timing_scale: 0.1, min_frames: 1, strict: false, max_wait_s: 30.0, acceptance_criteria: {required_columns: [trial_id, phase, set_size, change_status, memory_colors, test_colors, positions, changed_index, correct_key, response_key, response_rt, correct, outcome], triggers_required: true}}
+qa: {output_dir: outputs/qa, enable_scaling: true, timing_scale: 0.1, min_frames: 1, strict: false, max_wait_s: 30.0, acceptance_criteria: {required_columns: [trial_id, subject_id, run_mode, plan_seed, is_practice, timed_out, phase, set_size, change_status, memory_colors, test_colors, positions, changed_index, correct_key, response_key, response_rt, correct, outcome], triggers_required: true}}
 responder: {type: responders.task_sampler:TaskSamplerResponder, kwargs: {continue_key: space, accuracy_by_set_size: {2: 1.0, 4: 0.9, 6: 0.8, 8: 0.7}, rt_s: 0.01}}

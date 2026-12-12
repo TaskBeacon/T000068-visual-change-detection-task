@@ -43,8 +43,10 @@ def run_trial(win, kb, settings, condition, stim_bank, trigger_runtime, block_id
                           response_trigger={"f": settings.triggers.get("same_response"), "j": settings.triggers.get("change_response")},
                           timeout_trigger=settings.triggers.get("response_timeout"), terminate_on_response=True).to_dict(data)
     response = test.get_state("response", None); correct = response == plan["correct_key"]
-    if response is None: outcome = "timeout"
+    if not response: outcome = "timeout"
     elif plan["change_status"] == "change": outcome = "hit" if response == "j" else "miss"
     else: outcome = "false_alarm" if response == "j" else "correct_rejection"
-    data.update(response_key=str(response or ""), response_rt=test.get_state("rt", None), correct=correct, outcome=outcome)
+    data.update(response_key=str(response or ""),
+                response_rt=test.get_state("rt", None) if response else None,
+                correct=correct, response_correct=correct, timed_out=not response, outcome=outcome)
     return data

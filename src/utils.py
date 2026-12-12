@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import random
 from typing import Any
 
@@ -31,17 +30,25 @@ class TrialPlan(str):
 
 
 def _seed(base: int, label: str) -> int:
-    return int.from_bytes(hashlib.blake2b(f"{base}|change-detection|{label}".encode(), digest_size=8).digest(), "big")
+    # Same 32-bit hash and shuffle stream as the browser.
+    value = base & 0xFFFFFFFF
+    for char in f"change-detection|{label}":
+        value = ((value ^ ord(char)) * 16777619) & 0xFFFFFFFF
+    return value
 
 
 def generate_trial_plans(*, repetitions_per_cell: int, seed: int, is_practice: bool) -> list[TrialPlan]:
+    if type(repetitions_per_cell) is not int or repetitions_per_cell < 1:
+        raise ValueError("repetitions_per_cell must be a positive integer")
     rng = random.Random(_seed(seed, "practice" if is_practice else "scored"))
     raw: list[dict[str, Any]] = []
     for set_size in SET_SIZES:
         for change_status in ("same", "change"):
             for _ in range(int(repetitions_per_cell)):
-                positions = rng.sample(list(POSITIONS), set_size)
-                memory = rng.sample(list(COLORS), set_size)
+                positions, memory = list(POSITIONS), list(COLORS)
+                rng.shuffle(positions)
+                rng.shuffle(memory)
+                positions, memory = positions[:set_size], memory[:set_size]
                 test = list(memory); changed_index = None
                 if change_status == "change":
                     changed_index = rng.randrange(set_size)
@@ -58,14 +65,18 @@ def summarize_trials(rows: list[dict[str, Any]]) -> dict[str, Any]:
     scored = [row for row in rows if not bool(row.get("is_practice"))]
     result: dict[str, Any] = {"accuracy": sum(bool(r.get("correct")) for r in scored) / len(scored) if scored else 0.0}
     k_values: list[float] = []
+    result["timeouts"] = sum(r.get("outcome") == "timeout" for r in scored)
     for size in SET_SIZES:
-        changed = [r for r in scored if int(r.get("set_size", 0)) == size and r.get("change_status") == "change"]
-        same = [r for r in scored if int(r.get("set_size", 0)) == size and r.get("change_status") == "same"]
-        hit = sum(r.get("outcome") == "hit" for r in changed) / len(changed) if changed else 0.0
-        false_alarm = sum(r.get("outcome") == "false_alarm" for r in same) / len(same) if same else 0.0
-        k = size * (hit - false_alarm)
-        result[f"set_{size}_hit_rate"] = hit; result[f"set_{size}_false_alarm_rate"] = false_alarm; result[f"set_{size}_k"] = k
-        k_values.append(k)
-    result["max_k"] = max(k_values) if k_values else 0.0
+        answered = [r for r in scored if int(r.get("set_size", 0)) == size and r.get("outcome") != "timeout"]
+        changed = [r for r in answered if r.get("change_status") == "change"]
+        same = [r for r in answered if r.get("change_status") == "same"]
+        hit = sum(r["outcome"] == "hit" for r in changed) / len(changed) if changed else None
+        false_alarm = sum(r["outcome"] == "false_alarm" for r in same) / len(same) if same else None
+        k = size * (hit - false_alarm) if hit is not None and false_alarm is not None else None
+        result[f"set_{size}_hit_rate"] = hit
+        result[f"set_{size}_false_alarm_rate"] = false_alarm
+        result[f"set_{size}_k"] = k
+        if k is not None:
+            k_values.append(k)
+    result["max_k"] = max(k_values, default=None)
     return result
-

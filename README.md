@@ -4,7 +4,7 @@
 |---|---|
 | Name | Visual Change Detection Task |
 | Version | 0.1.0 |
-| Date Updated | 2026-07-12 |
+| Date Updated | 2026-12-13 |
 | PsyFlow Version | current local runtime |
 | PsychoPy Version | current local runtime |
 | Modality | Behavioral |
@@ -92,6 +92,16 @@ Not applicable. The condition plan is balanced and fixed before the block.
 ## 4. Methods (for academic publication)
 
 Participants completed a visual change-detection task adapted from the color-array procedures of Luck and Vogel (1997) and Vogel, Woodman, and Luck (2001). Each trial began with a 500-ms fixation, followed by a 100-ms memory array containing 2, 4, 6, or 8 uniquely colored squares. After a 900-ms retention interval, a test array appeared at the same locations. On half of trials the test was identical; on the remaining trials exactly one square changed to a color absent from the sample array. Participants pressed F for same and J for change within 2000 ms. The scored block contained 20 trials in each set-size by test-status cell. For each set size N, capacity was estimated as `K = N * (H - FA)`, where H is the change-trial hit rate and FA is the same-trial false-alarm rate.
+
+## Trial records and interpretation
+
+Both exports retain all trials with `subject_id`, `run_mode`, `plan_seed`, `is_practice`, `block_idx` (0 practice, 1 scored), positions, both color arrays, and the zero-based `changed_index` (empty on same trials). The formal schedule contains 8 practice rows followed by 160 scored rows. The average block size in the config is 84. The planner uses the two repetition counts for actual block sizes. The browser and desktop derive independent practice and scored streams from the same default plan seed 68068. Older desktop runs used a different shuffle and omitted practice rows, so replay historical data using the recorded arrays.
+
+Practice is excluded from final statistics. A timeout has an empty response, missing RT, `timed_out=true` and `outcome=timeout`. It counts against overall accuracy. Hit and false-alarm rates use only answered trials of the corresponding size and status. If either denominator is missing, that size's K is unavailable (displayed as `--`). Maximum K considers only available values and preserves negative estimates. This omission policy is a local analysis choice. Report timeout rates alongside K.
+
+The stimulus uses the existing nine-color palette and eight fixed locations. Display calibration, color discrimination, physical timing and the observer's distance require independent validation.
+
+Each diagnostic profile uses 8 practice and 8 scored trials. The sampler requests an error at trial 10 and a timeout at trial 12. The human entry point rejects QA and simulation profiles.
 
 ## Running the Task
 
